@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lunno Coffee - Best Coffee E-Commerce</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1 class="logo">lunno.coffee</h1>
+            <nav>
+                <ul>
+                    <li><a href="#menu">Menu</a></li>
+                    <li><a href="#">Tentang Kami</a></li>
+                    <li><a href="#" id="cart-btn">Keranjang (0)</a></li>
+                    <li><a href="login.html" class="btn-login">Login / Daftar</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <video autoplay loop muted playsinline id="hero-video">
+                <source src="vidlunno.mp4" type="video/mp4">
+                Browser Anda tidak mendukung tag video ini.
+            </video>
+            
+            <div class="container hero-content">
+                <h2>Cita Rasa Premium dalam Genggaman</h2>
+                <p>Jelajahi kehangatan Latte dan kemewahan Cold Brew khas Lunno Coffee.</p>
+                <a href="#menu" class="btn primary">Lihat Menu Sekarang!</a>
+            </div>
+        </section>
+
+        <section id="menu" class="menu-section">
+            <div class="container">
+                <h2>Menu Pilihan Kami</h2>
+                <div class="menu-grid">
+
+                    <div class="product-card" data-name="Latte">
+                        <img src="latte.jpg" alt="Latte">
+                        <h3>Latte</h3>
+                        <p class="price">Rp 25.000</p>
+                        <p>Paduan Espresso klasik dengan susu yang lembut, sempurna untuk setiap saat.</p>
+                        <button class="add-to-cart">Tambahkan ke Keranjang</button>
+                    </div>
+
+                    <div class="product-card" data-name="Butterscotch Coffee">
+                        <img src="butterscotch.jpg" alt="Butterscotch Coffee">
+                        <h3>Butterscotch Coffee</h3>
+                        <p class="price">Rp 30.000</p>
+                        <p>Kopi dengan sentuhan karamel gurih Butterscotch yang mewah.</p>
+                        <button class="add-to-cart">Tambahkan ke Keranjang</button>
+                    </div>
+
+                    <div class="product-card" data-name="Coffee Cold Brew">
+                        <img src="coldbrew.png" alt="Coffee Cold Brew">
+                        <h3>Coffee Cold Brew</h3>
+                        <p class="price">Rp 35.000</p>
+                        <p>Ekstrak kopi dingin yang intens dan menyegarkan dalam botol 250ml.</p>
+                        <button class="add-to-cart">Tambahkan ke Keranjang</button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a href="https://www.instagram.com/lunno.coffee" target="_blank" class="ig-link">
+                    📸 Instagram: @lunno.coffee
+                </a>
+            </div>
+            <p>&copy; 2025 lunno.coffee. Semua Hak Cipta Dilindungi.</p>
+        </div>
+    </footer>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>Keranjang Belanja Anda</h3>
+            <div id="cart-items">
+                <p>Keranjang masih kosong.</p>
+            </div>
+            <p class="total">Total: <span id="cart-total">Rp 0</span></p>
+            <button id="checkout-btn" class="btn primary">Lanjutkan ke Checkout (Perlu Login)</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

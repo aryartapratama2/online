@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Lunno Coffee</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .checkout-main { padding: 40px 0; display: flex; gap: 30px; flex-wrap: wrap; }
+        .checkout-form-area, .order-summary-area { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); }
+        .checkout-form-area { flex: 2; min-width: 350px; }
+        .order-summary-area { flex: 1; max-width: 400px; }
+        h3 { color: var(--primary-color); border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 1em; }
+        .summary-details div { display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .summary-total { border-top: 2px solid var(--primary-color); padding-top: 15px; font-size: 1.4em; font-weight: bold; margin-top: 15px; }
+        .payment-option { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 5px; cursor: pointer; transition: border-color 0.3s; display: flex; align-items: center; gap: 10px; }
+        .payment-option:hover { border-color: var(--primary-color); }
+        .payment-extra-box { display: none; background: #f8f8f8; padding: 15px; border-radius: 8px; margin-top: 10px; text-align: center; }
+        #qris-img { width: 220px; height: 220px; margin: auto; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <a href="index.html" class="logo" style="color: white; text-decoration: none;">lunno.coffee</a>
+        <nav>
+            <ul>
+                <li><a href="index.html#menu">Menu</a></li>
+                <li><a href="#">Tentang Kami</a></li>
+                <li><a href="login.html" class="btn-login">Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<div class="container checkout-main">
+
+    <div class="checkout-form-area">
+
+        <h3>1. Detail Pengiriman</h3>
+        <form id="shipping-form">
+            <div class="form-group">
+                <label for="nama-penerima">Nama Lengkap Penerima</label>
+                <input type="text" id="nama-penerima" required>
+            </div>
+            <div class="form-group">
+                <label for="telepon">Nomor Telepon</label>
+                <input type="tel" id="telepon" required>
+            </div>
+            <div class="form-group">
+                <label for="provinsi">Provinsi</label>
+                <select id="provinsi" required>
+                    <option value="">Pilih Provinsi...</option>
+                    <option value="bali">Bali</option>
+                    <option value="jawa-barat">Jawa Barat</option>
+                    <option value="dkijakarta">DKI Jakarta</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="alamat-lengkap">Alamat Lengkap</label>
+                <textarea id="alamat-lengkap" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="kode-pos">Kode Pos</label>
+                <input type="text" id="kode-pos" required>
+            </div>
+            <div class="form-group">
+                <label for="kurir">Pilih Jasa Pengiriman</label>
+                <select id="kurir" required onchange="updateSummary()">
+                    <option value="15000">Reguler (Rp 15.000)</option>
+                    <option value="25000">Express (Rp 25.000)</option>
+                </select>
+            </div>
+        </form>
+
+        <h3>2. Metode Pembayaran</h3>
+        <form id="payment-form">
+            <div class="payment-option">
+                <input type="radio" name="payment" id="transfer" value="transfer" checked onchange="showPaymentBox()">
+                <label for="transfer">Transfer Bank</label>
+            </div>
+            <div id="transfer-box" class="payment-extra-box">
+                <p><b>Nomor Rekening:</b></p>
+                <p>BRI: <b>3576 0103 1216 537</b></p>
+                <p>a.n <b>I Kadek Aryarta Pratama</b></p>
+            </div>
+
+            <div class="payment-option">
+                <input type="radio" name="payment" id="qris" value="qris" onchange="showPaymentBox()">
+                <label for="qris">QRIS</label>
+            </div>
+            <div id="qris-box" class="payment-extra-box">
+                <p>Scan QR untuk membayar:</p>
+                <img id="kode qr.png" src="kode qr.png" alt="QRIS Lunno Coffee">
+            </div>
+        </form>
+
+    </div>
+
+    <div class="order-summary-area">
+        <h3>Ringkasan Pesanan</h3>
+        <div class="summary-details">
+            <div id="summary-items"><p>Memuat item...</p></div>
+            <div><span>Subtotal</span><span id="subtotal">Rp 0</span></div>
+            <div><span>Biaya Pengiriman</span><span id="shipping-cost">Rp 0</span></div>
+        </div>
+        <div class="summary-total"><span>Total Bayar</span><span id="final-total">Rp 0</span></div>
+
+        <button class="btn primary" style="width: 100%; margin-top: 30px;" onclick="placeOrder()">Bayar Sekarang</button>
+    </div>
+
+</div>
+
+<footer>
+    <div class="container"><p>&copy; 2025 lunno.coffee.</p></div>
+</footer>
+
+<script>
+    let cartItemsActual = []; 
+    let subtotalAmount = 0;
+    let shippingCost = 15000;
+
+    function loadCheckoutCart() {
+        const storedCart = localStorage.getItem('lunnoCart');
+        if (storedCart) {
+            cartItemsActual = JSON.parse(storedCart);
+        } else {
+            alert('Keranjang kosong.');
+            window.location.href = 'index.html';
+        }
+    }
+
+    function calculateSubtotal() {
+        let total = 0;
+        cartItemsActual.forEach(item => {
+            const cleaned = item.price.replace('Rp ', '').replace('.', '');
+            const val = parseInt(cleaned);
+            total += item.qty * val;
+        });
+        subtotalAmount = total;
+        return total;
+    }
+
+    function renderSummary() {
+        const div = document.getElementById('summary-items');
+        div.innerHTML = '';
+
+        cartItemsActual.forEach(item => {
+            const cleaned = item.price.replace('Rp ', '').replace('.', '');
+            const val = parseInt(cleaned);
+            const total = item.qty * val;
+
+            const row = document.createElement('div');
+            row.innerHTML = `<span>${item.name} (${item.qty}x)</span><span>Rp ${total.toLocaleString('id-ID')}</span>`;
+            div.appendChild(row);
+        });
+
+        document.getElementById('subtotal').textContent = `Rp ${subtotalAmount.toLocaleString('id-ID')}`;
+        document.getElementById('shipping-cost').textContent = `Rp ${shippingCost.toLocaleString('id-ID')}`;
+        document.getElementById('final-total').textContent = `Rp ${(subtotalAmount + shippingCost).toLocaleString('id-ID')}`;
+    }
+
+    function updateSummary() {
+        shippingCost = parseInt(document.getElementById('kurir').value);
+        renderSummary();
+    }
+
+    // Tampilkan QR atau Rekening sesuai pilihan
+    function showPaymentBox() {
+        const pay = document.querySelector('input[name="payment"]:checked').value;
+        document.getElementById('transfer-box').style.display = pay === 'transfer' ? 'block' : 'none';
+        document.getElementById('qris-box').style.display = pay === 'qris' ? 'block' : 'none';
+    }
+
+    function placeOrder() {
+        const nama = document.getElementById('nama-penerima').value;
+        const alamat = document.getElementById('alamat-lengkap').value;
+        const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+        if (!nama || !alamat) {
+            alert('Lengkapi alamat.');
+            return;
+        }
+
+        localStorage.removeItem('lunnoCart');
+
+        alert(`Pesanan Berhasil!\nTotal: Rp ${(subtotalAmount + shippingCost).toLocaleString('id-ID')}\nMetode: ${paymentMethod}`);
+        window.location.href = 'index.html';
+    }
+
+    loadCheckoutCart();
+    calculateSubtotal();
+    renderSummary();
+    showPaymentBox();
+    // Generate dynamic QR URL (example placeholder)
+    function generateQRIS(amount) {
+        // Replace with your QRIS generator endpoint if you have one
+        // For demo, we show the amount text under QR
+        document.getElementById('qris-amount').textContent = `Nominal: Rp ${amount.toLocaleString('id-ID')}`;
+    }
+
+    function renderSummary() {
+        const div = document.getElementById('summary-items');
+        div.innerHTML = '';
+
+        cartItemsActual.forEach(item => {
+            const cleaned = item.price.replace('Rp ', '').replace('.', '');
+            const val = parseInt(cleaned);
+            const total = item.qty * val;
+
+            const row = document.createElement('div');
+            row.innerHTML = `<span>${item.name} (${item.qty}x)</span><span>Rp ${total.toLocaleString('id-ID')}</span>`;
+            div.appendChild(row);
+        });
+
+        const finalPay = subtotalAmount + shippingCost;
+
+        document.getElementById('subtotal').textContent = `Rp ${subtotalAmount.toLocaleString('id-ID')}`;
+        document.getElementById('shipping-cost').textContent = `Rp ${shippingCost.toLocaleString('id-ID')}`;
+        document.getElementById('final-total').textContent = `Rp ${finalPay.toLocaleString('id-ID')}`;
+
+        // Update QRIS amount text
+        generateQRIS(finalPay);
+    }
+</script>
+
+</body>
+</html>
